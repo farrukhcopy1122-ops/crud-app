@@ -1,0 +1,363 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Registration</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      background-color: #f5f6f8;
+      font-family: 'Poppins', sans-serif;
+    }
+    .container {
+      max-width: 500px;
+      margin-top: 80px;
+    }
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    .card-header {
+      background-color: #007bff;
+      color: white;
+      text-align: center;
+      font-weight: 600;
+    }
+    .btn {
+      width: 100%;
+    }
+    #msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    /* Progress bar animation */
+    .progress-bar-timer {
+      height: 3px;
+      border-radius: 2px;
+      animation: shrink 5s linear forwards;
+      margin-top: 5px;
+    }
+    @keyframes shrink {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="card-header">Add New User</div>
+      <div class="card-body">
+        <form id="userForm">
+          <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input
+              type="text"
+              id="name"
+              class="form-control"
+              placeholder="Enter name"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="email"
+              class="form-control"
+              placeholder="Enter email"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Submit</button>
+          <div id="msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('userForm');
+    const msg = document.getElementById('msg');
+    const API_URL = 'http://localhost:5000/api/users'; // Your backend route
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          msg.innerHTML = `
+            <div class="alert alert-success position-relative">
+              ✅ User added: ${data.name}
+              <div class="progress-bar-timer bg-success"></div>
+            </div>`;
+          form.reset();
+        } else {
+          msg.innerHTML = `
+            <div class="alert alert-danger position-relative">
+              ❌ ${data.Message || 'Something went wrong'}
+              <div class="progress-bar-timer bg-danger"></div>
+            </div>`;
+        }
+
+        // Auto remove message after 5 seconds
+        setTimeout(() => {
+          msg.innerHTML = '';
+        }, 5000);
+
+      } catch (error) {
+        msg.innerHTML = `
+          <div class="alert alert-danger position-relative">
+            ⚠️ Error connecting to server.
+            <div class="progress-bar-timer bg-danger"></div>
+          </div>`;
+        setTimeout(() => {
+          msg.innerHTML = '';
+        }, 5000);
+      }
+    });
+  </script>
+</body>
+</html> -->
+
+<!-- ********************************************************************** -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    body { background-color: #f5f6f8; font-family: 'Poppins', sans-serif; }
+    .container { max-width: 600px; margin-top: 50px; }
+    .card { border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .card-header { background-color: #007bff; color: white; text-align: center; font-weight: 600; }
+    .btn { border-radius: 8px; }
+    #msg { margin-top: 10px; font-size: 0.9rem; }
+    .hidden { display: none; }
+    .nav-btns { display: flex; justify-content: space-between; margin-bottom: 20px; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Navigation Buttons -->
+    <div class="nav-btns">
+      <button class="btn btn-primary" id="addUserBtn">Add User</button>
+      <button class="btn btn-success" id="showUsersBtn">Show All Users</button>
+      <button class="btn btn-danger" id="deleteUserBtn">Delete User</button>
+      <button class="btn btn-warning" id="updateUserBtn">Update User</button>
+    </div>
+
+    <!-- ADD USER -->
+    <div class="card" id="addUserSection">
+      <div class="card-header">Add New User</div>
+      <div class="card-body">
+        <form id="userForm">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" id="name" class="form-control" placeholder="Enter name" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" id="email" class="form-control" placeholder="Enter email" required />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Submit</button>
+          <div id="msg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- SHOW USERS -->
+    <div class="card hidden" id="showUsersSection">
+      <div class="card-header bg-success">All Users</div>
+      <div class="card-body">
+        <ul id="usersList" class="list-group"></ul>
+      </div>
+    </div>
+
+    <!-- DELETE USER -->
+    <div class="card hidden" id="deleteUserSection">
+      <div class="card-header bg-danger">Delete User</div>
+      <div class="card-body">
+        <form id="deleteForm">
+          <div class="mb-3">
+            <label class="form-label">Enter User ID</label>
+            <input type="text" id="deleteId" class="form-control" placeholder="Enter user ID" required />
+          </div>
+          <button type="submit" class="btn btn-danger w-100">Delete</button>
+          <div id="deleteMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- UPDATE USER -->
+    <div class="card hidden" id="updateUserSection">
+      <div class="card-header bg-warning">Update User</div>
+      <div class="card-body">
+        <form id="updateForm">
+          <div class="mb-3">
+            <label class="form-label">Enter User ID</label>
+            <input type="text" id="updateId" class="form-control" placeholder="Enter user ID" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Name</label>
+            <input type="text" id="updateName" class="form-control" placeholder="Enter new name" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Email</label>
+            <input type="email" id="updateEmail" class="form-control" placeholder="Enter new email" />
+          </div>
+          <button type="submit" class="btn btn-warning w-100">Update</button>
+          <div id="updateMsg"></div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api/users';
+
+    // Sections
+    const addUserSection = document.getElementById('addUserSection');
+    const showUsersSection = document.getElementById('showUsersSection');
+    const deleteUserSection = document.getElementById('deleteUserSection');
+    const updateUserSection = document.getElementById('updateUserSection');
+
+    // Buttons
+    document.getElementById('addUserBtn').onclick = () => showSection(addUserSection);
+    document.getElementById('showUsersBtn').onclick = () => { showSection(showUsersSection); fetchUsers(); };
+    document.getElementById('deleteUserBtn').onclick = () => showSection(deleteUserSection);
+    document.getElementById('updateUserBtn').onclick = () => showSection(updateUserSection);
+
+    function showSection(section) {
+      [addUserSection, showUsersSection, deleteUserSection, updateUserSection].forEach(s => s.classList.add('hidden'));
+      section.classList.remove('hidden');
+    }
+
+    // ADD USER
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const msg = document.getElementById('msg');
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+        const data = await response.json();
+        msg.innerHTML = response.ok
+          ? `<div class="alert alert-success mt-1">✅ User added: ${data.name}</div>`
+          : `<div class="alert alert-danger mt-1">❌ ${data.message || 'Something went wrong'}</div>`;
+        e.target.reset();
+        autoHideMsg(msg);
+      } catch {
+        msg.innerHTML = `<div class="alert alert-danger mt-1">⚠️ Error connecting to server.</div>`;
+        autoHideMsg(msg);
+      }
+    });
+
+    // SHOW USERS
+    async function fetchUsers() {
+      const list = document.getElementById('usersList');
+      list.innerHTML = '<li class="list-group-item">Loading...</li>';
+      const res = await fetch(API_URL);
+      const users = await res.json();
+      list.innerHTML = users.length
+        ? users.map(u => `<li class="list-group-item"><b>${u.name}</b> (${u.email}) - ID: ${u._id}</li>`).join('')
+        : '<li class="list-group-item text-muted">No users found.</li>';
+    }
+
+    // DELETE USER
+    document.getElementById('deleteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('deleteId').value.trim();
+      const msg = document.getElementById('deleteMsg');
+      try {
+        const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        msg.innerHTML = res.ok
+          ? `<div class="alert alert-success mt-1">✅ User deleted successfully</div>`
+          : `<div class="alert alert-danger mt-1">❌ ${data.message || 'User not found'}</div>`;
+        e.target.reset();
+        autoHideMsg(msg);
+      } catch {
+        msg.innerHTML = `<div class="alert alert-danger mt-1">⚠️ Error connecting to server.</div>`;
+        autoHideMsg(msg);
+      }
+    });
+
+    // UPDATE USER
+    document.getElementById('updateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('updateId').value.trim();
+      const name = document.getElementById('updateName').value;
+      const email = document.getElementById('updateEmail').value;
+      const msg = document.getElementById('updateMsg');
+      try {
+        const res = await fetch(`${API_URL}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+        const data = await res.json();
+        msg.innerHTML = res.ok
+          ? `<div class="alert alert-success mt-1">✅ User updated successfully</div>`
+          : `<div class="alert alert-danger mt-1">❌ ${data.message || 'User not found'}</div>`;
+        e.target.reset();
+        autoHideMsg(msg);
+      } catch {
+        msg.innerHTML = `<div class="alert alert-danger mt-1">⚠️ Error connecting to server.</div>`;
+        autoHideMsg(msg);
+      }
+    });
+
+    // Auto-hide message + progress bar
+    function autoHideMsg(msgContainer) {
+      const alertBox = msgContainer.querySelector('.alert');
+      if (!alertBox) return;
+      const bar = document.createElement('div');
+      bar.style.height = '3px';
+      bar.style.background = '#0002';
+      bar.style.width = '100%';
+      bar.style.marginTop = '4px';
+      alertBox.appendChild(bar);
+      let width = 100;
+      const interval = setInterval(() => {
+        width -= 2;
+        bar.style.width = width + '%';
+        if (width <= 0) {
+          clearInterval(interval);
+          msgContainer.innerHTML = '';
+        }
+      }, 100);
+    }
+  </script>
+</body>
+</html>
